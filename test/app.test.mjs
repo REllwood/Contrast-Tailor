@@ -186,6 +186,17 @@ test("says when the pair already meets the target", async () => {
   assert.equal(buttonsIn(page).length, 0);
 });
 
+test("counts a single alternative in the singular", async () => {
+  const page = await openApp();
+  type(page.get("foreground"), "#C87C97");
+  type(page.get("background"), "#595959");
+  page.get("target").value = "7";
+  page.get("target").dispatch("input");
+  submit(page);
+  assert.equal(buttonsIn(page).length, 1);
+  assert.equal(page.get("status").textContent, "1 measured alternative found.");
+});
+
 test("explains when no foreground can reach the target", async () => {
   const page = await openApp();
   type(page.get("foreground"), "#777777");

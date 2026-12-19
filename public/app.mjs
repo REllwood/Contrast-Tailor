@@ -160,7 +160,7 @@ form.addEventListener("submit", (event) => {
     status.textContent =
       candidates[0]?.direction === "unchanged"
         ? `${candidates[0].hex} already meets ${target}:1 against this background. No change needed.`
-        : `${candidates.length} measured alternatives found.`;
+        : `${candidates.length} measured ${candidates.length === 1 ? "alternative" : "alternatives"} found.`;
   } catch (caught) {
     showError(caught instanceof Error ? caught.message : "The colour search failed.");
     status.textContent = "Search could not be completed.";
