@@ -129,6 +129,16 @@ function submit(page) {
 
 const buttonsIn = (page) => page.get("candidate-list").querySelectorAll("button");
 
+test("every form control has an accessible name", () => {
+  // A label only names the first control inside it, so any later one needs its own name.
+  for (const [, content] of html.matchAll(/<label>([\s\S]*?)<\/label>/g)) {
+    const controls = [...content.matchAll(/<(?:input|select|textarea)\b([^>]*)>/g)];
+    for (const [control, attributes] of controls.slice(1)) {
+      assert.match(attributes, /\saria-label(?:ledby)?="[^"]+"/, `${control} has no accessible name`);
+    }
+  }
+});
+
 test("measures the default pair on load", async () => {
   const page = await openApp();
   assert.equal(page.get("current-ratio").textContent, "3.55:1");
