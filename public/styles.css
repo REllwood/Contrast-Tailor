@@ -271,6 +271,11 @@ input[type="color"] {
   font-style: italic;
 }
 
+/* A message row has no swatch or button, so it spans the full width. */
+.candidate-list .empty {
+  display: block;
+}
+
 footer {
   padding: 1.5rem 0 3rem;
   border-top: 1px solid var(--ink);
