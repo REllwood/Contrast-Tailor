@@ -129,6 +129,16 @@ function submit(page) {
 
 const buttonsIn = (page) => page.get("candidate-list").querySelectorAll("button");
 
+test("every form control has an accessible name", () => {
+  // A label only names the first control inside it, so any later one needs its own name.
+  for (const [, content] of html.matchAll(/<label>([\s\S]*?)<\/label>/g)) {
+    const controls = [...content.matchAll(/<(?:input|select|textarea)\b([^>]*)>/g)];
+    for (const [control, attributes] of controls.slice(1)) {
+      assert.match(attributes, /\saria-label(?:ledby)?="[^"]+"/, `${control} has no accessible name`);
+    }
+  }
+});
+
 test("measures the default pair on load", async () => {
   const page = await openApp();
   assert.equal(page.get("current-ratio").textContent, "3.55:1");
@@ -174,6 +184,17 @@ test("says when the pair already meets the target", async () => {
   assert.match(page.get("status").textContent, /#1A1A1A already meets 4\.5:1/);
   assert.equal(page.get("candidate-list").children.length, 1);
   assert.equal(buttonsIn(page).length, 0);
+});
+
+test("counts a single alternative in the singular", async () => {
+  const page = await openApp();
+  type(page.get("foreground"), "#C87C97");
+  type(page.get("background"), "#595959");
+  page.get("target").value = "7";
+  page.get("target").dispatch("input");
+  submit(page);
+  assert.equal(buttonsIn(page).length, 1);
+  assert.equal(page.get("status").textContent, "1 measured alternative found.");
 });
 
 test("explains when no foreground can reach the target", async () => {
